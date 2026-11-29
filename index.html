@@ -225,18 +225,13 @@ header{position:fixed;z-index:1000;top:0;left:0;right:0;background:rgba(10,32,15
 .pay-num strong{font-size:1.15rem;letter-spacing:.02em}
 .pay-actions{display:flex;gap:8px;flex-wrap:wrap}
 
-/* ---------- features / process / market ---------- */
+/* ---------- features / market ---------- */
 .why-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 .feature{padding:24px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);display:flex;gap:18px;transition:.2s;box-shadow:var(--shadow)}
 .feature:hover{transform:translateY(-4px)}
 .feature-icon{flex:0 0 48px;height:48px;border-radius:15px;background:var(--deep);color:var(--lime);display:grid;place-items:center;font-weight:800}
 [data-theme=dark] .feature-icon{background:var(--deep2)}
 .feature p{font-size:.92rem;margin-top:5px}
-.process-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;position:relative;z-index:1}
-.step{border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:22px;background:rgba(255,255,255,.06);backdrop-filter:blur(8px)}
-.step-num{display:inline-grid;place-items:center;height:28px;padding:0 12px;border-radius:999px;background:var(--lime);color:#0f300f;font-size:.72rem;font-weight:800;letter-spacing:.08em}
-.step h3{margin:14px 0 6px;font-size:1.08rem;color:#fff}
-.step p{font-size:.86rem;color:var(--deepink)}
 .market-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .market-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
 .market-card .mi{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--brand2) 20%,transparent);color:var(--brand);margin-bottom:16px}
@@ -336,7 +331,7 @@ footer{background:var(--deep);color:#dcebd7;padding:56px 0 28px;margin-top:40px;
   .story-grid,.contact-grid,.shop-grid{grid-template-columns:1fr}
   .cart-card{position:static}
   .leaf-grid{grid-template-columns:1fr 1fr}
-  .process-grid,.market-grid{grid-template-columns:1fr 1fr}
+  .market-grid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:700px){
   .section{padding:44px 0}
@@ -348,7 +343,7 @@ footer{background:var(--deep);color:#dcebd7;padding:56px 0 28px;margin-top:40px;
   .hx-title h1{font-size:11.2vw}
   .hx-title .eyebrow{font-size:.64rem;letter-spacing:.05em;padding:7px 11px}
   .hx-cta{gap:8px;bottom:3%}.hx-cta .btn{padding:12px 16px;font-size:.88rem}
-  .stat-strip,.leaf-grid,.why-grid,.process-grid,.market-grid{grid-template-columns:1fr}
+  .stat-strip,.leaf-grid,.why-grid,.market-grid{grid-template-columns:1fr}
   .stat-strip{grid-template-columns:1fr 1fr}.stat strong{font-size:1.6rem}
   .gallery-grid{grid-template-columns:1fr 1fr;grid-auto-rows:190px}
   .form-grid{grid-template-columns:1fr}
@@ -381,7 +376,6 @@ footer{background:var(--deep);color:#dcebd7;padding:56px 0 28px;margin-top:40px;
 <a href="#flavors">Flavors</a>
 <a href="updates.html">Updates</a>
 <a href="#story">Our Story</a>
-<a href="#process">How It's Made</a>
 <a href="#gallery">Gallery</a>
 <a href="#contact">Contact</a>
 <a class="cta" href="#shop">Order now</a>
@@ -606,29 +600,6 @@ footer{background:var(--deep);color:#dcebd7;padding:56px 0 28px;margin-top:40px;
 </div>
 </section>
 
-<!-- ================= PROCESS ================= -->
-<section class="section" id="process">
-<div class="container">
-<div class="panel-dark on-dark reveal">
-<div class="section-head" style="position:relative;z-index:1">
-<span class="eyebrow">From ingredients to pack</span>
-<h2>How NuTriLeaf is made.</h2>
-<p>A simplified overview of the production process described in the feasibility study.</p>
-</div>
-<div class="process-grid">
-<div class="step"><span class="step-num">STEP 01</span><h3>Prepare</h3><p>Ingredients and equipment are prepared and cleaned before production.</p></div>
-<div class="step"><span class="step-num">STEP 02</span><h3>Blend the leaves</h3><p>Saluyot, malunggay, spinach, garlic powder, salt, and water are combined into a vegetable mixture.</p></div>
-<div class="step"><span class="step-num">STEP 03</span><h3>Mix with rice flour</h3><p>Rice flour is added and mixed with the vegetable mixture to form the product base.</p></div>
-<div class="step"><span class="step-num">STEP 04</span><h3>Form &amp; steam</h3><p>The mixture is formed and steamed before the next preparation stages.</p></div>
-<div class="step"><span class="step-num">STEP 05</span><h3>Dry</h3><p>The formed product is dried to help achieve the desired crispiness and reduce excess moisture.</p></div>
-<div class="step"><span class="step-num">STEP 06</span><h3>Fry</h3><p>The dried pieces are fried to create the final crispy texture.</p></div>
-<div class="step"><span class="step-num">STEP 07</span><h3>Season</h3><p>The finished crackers are seasoned according to the selected variant.</p></div>
-<div class="step"><span class="step-num">STEP 08</span><h3>Pack</h3><p>The finished product is placed in clean, sealed packaging for protection from moisture and contamination.</p></div>
-</div>
-</div>
-</div>
-</section>
-
 <!-- ================= MARKET ================= -->
 <section class="section">
 <div class="container">
@@ -740,7 +711,7 @@ footer{background:var(--deep);color:#dcebd7;padding:56px 0 28px;margin-top:40px;
 <p>A crunchy taste of local greens — inspired by saluyot, malunggay, and spinach.</p>
 </div>
 <div class="footer-links">
-<a href="#home">Home</a><a href="#about">About</a><a href="#flavors">Flavors</a><a href="#shop">Shop</a><a href="updates.html">Updates</a><a href="#story">Story</a><a href="#process">Process</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a>
+<a href="#home">Home</a><a href="#about">About</a><a href="#flavors">Flavors</a><a href="#shop">Shop</a><a href="updates.html">Updates</a><a href="#story">Story</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a>
 </div>
 </div>
 <div class="copyright">© 2026 NuTriLeaf Crackers. All rights reserved.</div>
