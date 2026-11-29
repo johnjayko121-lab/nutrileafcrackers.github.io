@@ -316,6 +316,14 @@ footer{background:var(--deep);color:#dcebd7;padding:56px 0 28px;margin-top:40px;
 .pb h3{margin:6px 0 8px}.pb p{white-space:pre-wrap;font-size:.95rem}
 @media(max-width:650px){.post:nth-child(even){margin-top:0}}
 
+/* ---------- sold-out messages ---------- */
+.soldbanner{display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,var(--chili) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--chili) 40%,var(--line));color:var(--ink);border-radius:18px;padding:14px 18px;margin-bottom:18px;font-weight:600}
+.soldbanner[hidden]{display:none}
+.soldbanner .i{color:var(--chili);margin-top:2px}
+.soldbanner a{color:var(--brand);font-weight:800;text-decoration:underline}
+.shop-item.sold{border-style:dashed}
+.shop-item.sold .pic img{filter:grayscale(1);opacity:.5}
+.soldtag{position:absolute;top:22px;left:-34px;transform:rotate(-35deg);background:var(--chili);color:#fff;font-weight:800;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;padding:5px 40px;z-index:2}
 /* ---------- responsive ---------- */
 @media(max-width:1080px){
   .nav-links{gap:2px;font-size:.82rem}.nav-links a{padding:8px 9px}
@@ -524,6 +532,7 @@ footer{background:var(--deep);color:#dcebd7;padding:56px 0 28px;margin-top:40px;
 <h2>Shop NuTriLeaf.</h2>
 <p>Choose your flavors, then check out. 50 g pack, ₱40 each. Free delivery within Balingasag; nationwide courier fee is confirmed after you order.</p>
 </div>
+<div class="soldbanner" id="soldBanner" role="status" hidden></div>
 <div class="shop-grid">
 <div class="shop-items" id="shopItems"></div>
 <div class="cart-card">
@@ -948,8 +957,9 @@ lightboxStage.addEventListener('pointercancel',()=>{dragging=false;lightboxStage
     box.innerHTML='';
     products.forEach(function(p){
       var out=p.stock!==null&&p.stock<=0,q=qty[p.id]||0;
-      var d=el('div','shop-item');d.style.setProperty('--c',COLORS[p.id]||'#78b82a');
+      var d=el('div','shop-item'+(out?' sold':''));d.style.setProperty('--c',COLORS[p.id]||'#78b82a');
       if(q) d.appendChild(el('span','badge',q));
+      if(out) d.appendChild(el('span','soldtag','Sold out'));
       var pic=el('div','pic'),img=document.createElement('img');img.src='images/'+p.id+'-product.png';img.alt=p.name+' pack';img.loading='lazy';pic.appendChild(img);d.appendChild(pic);
       d.appendChild(el('h3',null,p.name));
       var r1=el('div','row');r1.appendChild(el('span','price',peso(p.price)));
@@ -964,7 +974,7 @@ lightboxStage.addEventListener('pointercancel',()=>{dragging=false;lightboxStage
       m.onclick=function(){qty[p.id]=Math.max(0,(qty[p.id]||0)-1);render();};
       a.onclick=function(){var cap=p.stock===null?100:Math.min(100,p.stock);qty[p.id]=Math.min(cap,(qty[p.id]||0)+1);render();};
       c.appendChild(m);c.appendChild(n);c.appendChild(a);
-      var r2=el('div','row');r2.appendChild(el('span','muted','Qty'));r2.appendChild(c);d.appendChild(r2);
+      var r2=el('div','row');if(out){r2.appendChild(el('span','muted','Out of stock. Message us to be told when it is back.'));}else{r2.appendChild(el('span','muted','Qty'));r2.appendChild(c);}d.appendChild(r2);
       box.appendChild(d);
     });
     var lines=document.getElementById('cartLines'),tot=0;lines.innerHTML='';
@@ -974,13 +984,25 @@ lightboxStage.addEventListener('pointercancel',()=>{dragging=false;lightboxStage
     });
     if(!tot){var e=el('p','cart-note','Your cart is empty. Add a flavor to start.');lines.appendChild(e);}
     document.getElementById('cartTotal').textContent=peso(tot);
+    var sb=document.getElementById('soldBanner'),outs=products.filter(function(p){return p.stock!==null&&p.stock<=0;});
+    if(sb){
+      if(outs.length){
+        var all=outs.length===products.length;sb.innerHTML='';
+        sb.insertAdjacentHTML('afterbegin','<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01"/></svg>');
+        var t=document.createElement('div');
+        t.appendChild(document.createTextNode(all?'We are sold out right now. New batches are coming soon. ':'Currently out of stock: '+outs.map(function(p){return p.name;}).join(', ')+'. The other flavors are still available. '));
+        var a=document.createElement('a');a.href='https://facebook.com/nutrileaf.3ph';a.target='_blank';a.rel='noopener';a.textContent='Message us to be notified';
+        t.appendChild(a);sb.appendChild(t);sb.hidden=false;
+      }else sb.hidden=true;
+    }
     updatePay();
   }
 
-  fetch(URL_+'/rest/v1/products?select=id,name,price,stock&active=eq.true&order=name',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+  function loadProducts(){return fetch(URL_+'/rest/v1/products?select=id,name,price,stock&active=eq.true&order=name',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
     .then(function(r){return r.ok?r.json():Promise.reject();})
-    .then(function(rows){if(rows&&rows.length){products=rows.map(function(r){return {id:r.id,name:r.name,price:Number(r.price),stock:r.stock};});render();}})
-    .catch(function(){});
+    .then(function(rows){if(rows&&rows.length){products=rows.map(function(r){return {id:r.id,name:r.name,price:Number(r.price),stock:r.stock};});products.forEach(function(p){if(p.stock!==null&&(qty[p.id]||0)>Math.max(0,p.stock)) qty[p.id]=Math.max(0,p.stock);});render();}})
+    .catch(function(){});}
+  loadProducts();
 
   var del=document.getElementById('oDelivery'),pay=document.getElementById('oPayment');
   function updatePay(){
@@ -1021,12 +1043,12 @@ lightboxStage.addEventListener('pointercancel',()=>{dragging=false;lightboxStage
       body:JSON.stringify({p_name:document.getElementById('oName').value,p_phone:document.getElementById('oPhone').value,p_email:document.getElementById('oEmail').value||null,
         p_address:document.getElementById('oAddress').value||null,p_delivery:del.value,p_payment:pay.value,p_ref:document.getElementById('oRef').value||null,
         p_notes:document.getElementById('oNotes').value||null,p_items:items})})
-    .then(function(r){return r.ok?r.json():Promise.reject();})
+    .then(function(r){return r.ok?r.json():r.json().catch(function(){return {};}).then(function(j){return Promise.reject({msg:j&&j.message});});})
     .then(function(no){
       show('Thank you! Your order number is '+no+'. We will message you to confirm. Please keep this number.'+(wasGcash?' We will match your payment of '+peso(paid)+' using the reference number you entered.':''),'success');
       form.reset();qty={};sync();render();
     })
-    .catch(function(){show('Sorry, your order could not be placed. Please try again or message us on Facebook.','error');})
+    .catch(function(err){var m=err&&err.msg&&String(err.msg).indexOf('Sorry')===0?err.msg+' Please update your cart.':'Sorry, your order could not be placed. Please try again or message us on Facebook.';show(m,'error');loadProducts();})
     .then(function(){btn.disabled=false;btn.innerHTML=BTN;});
   });
 })();
