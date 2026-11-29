@@ -624,7 +624,7 @@ function badgeFor(id){
 function chrome(){
   $('#nav').innerHTML=NAV.map(n=>{const b=badgeFor(n.id);return '<button class="navbtn'+(S.tab===n.id?' on':'')+'" data-act="go" data-tab="'+n.id+'">'+ico(n.ic)+'<span>'+n.label+'</span>'+(b?'<span class="badge'+(n.id==='inventory'?' red':'')+'">'+b+'</span>':'')+'</button>';}).join('');
   $('#bottom').innerHTML=BOTTOM.map(id=>{
-    if(id==='more') return '<button data-act="more" class="'+(['customers','inquiries','expenses','reports'].includes(S.tab)?'on':'')+'">'+ico('grid')+'<span>More</span></button>';
+    if(id==='more') return '<button data-act="more" class="'+(['customers','inquiries','expenses','reports','posts','reset'].includes(S.tab)?'on':'')+'">'+ico('grid')+'<span>More</span></button>';
     const n=NAV.find(x=>x.id===id),b=badgeFor(id);
     return '<button data-act="go" data-tab="'+id+'" class="'+(S.tab===id?'on':'')+'">'+ico(n.ic)+'<span>'+n.label+'</span>'+(b?'<span class="badge'+(id==='inventory'?' red':'')+'">'+b+'</span>':'')+'</button>';
   }).join('');
@@ -993,7 +993,7 @@ const eq=id=>'eq.'+encodeURIComponent(id);
 
 function moreHTML(){
   const it=(t,l,ic)=>'<button class="btn ghost block" style="justify-content:flex-start;margin-bottom:8px" data-act="goClose" data-tab="'+t+'">'+ico(ic)+' '+l+'</button>';
-  return '<h3 style="text-align:left;margin-bottom:14px">More</h3>'+it('customers','Customers','customers')+it('inquiries','Inquiries','inquiries')+it('expenses','Expenses','expenses')+it('reports','Reports','reports')+
+  return '<h3 style="text-align:left;margin-bottom:14px">More</h3>'+it('customers','Customers','customers')+it('inquiries','Inquiries','inquiries')+it('expenses','Expenses','expenses')+it('reports','Reports','reports')+it('reset','Reset data','reset')+
     '<button class="btn ghost block" style="justify-content:flex-start;margin-bottom:8px" data-act="theme">'+ico('moon')+' Switch light / dark</button><button class="btn danger block" style="justify-content:flex-start" data-act="logout">'+ico('logout')+' Sign out</button>';
 }
 const A={
@@ -1204,6 +1204,54 @@ Object.assign(A,{
     try{const t=await token();for(const m of (x.media||[])){const path=String(m.url).split('/object/public/media/')[1];if(path) await fetch(SB+'/storage/v1/object/media/'+path,{method:'DELETE',headers:{apikey:KEY,Authorization:'Bearer '+t}}).catch(()=>{});}
       await api('posts?id=eq.'+encodeURIComponent(x.id),{method:'DELETE'});S.posts=null;toast('Post deleted.');render();}catch(e){toast(e.message,'err');}}
 });
+
+
+/* =========================================================
+   PAGE: RESET DATA (start over with clean records)
+========================================================= */
+ICONS.reset='M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6';
+NAV.push({id:'reset',label:'Reset data',ic:'reset'});
+const RS_OPTS=[
+  ['orders','Orders and sales (website and POS)',()=>S.orders.length+' orders',true],
+  ['expenses','Expenses',()=>S.expenses.length+' records',true],
+  ['inquiries','Inquiries (contact form messages)',()=>S.inquiries.length+' messages',true],
+  ['batches','Production batch history',()=>S.batches.length+' recent batches',true],
+  ['ingredients','Raw ingredients and packaging list',()=>S.ingredients.length+' items',false],
+  ['stock','Set finished-pack stock back to 0',()=>S.products.map(p=>p.name+': '+p.stock).join(', '),true]
+];
+pages.reset=function(){
+  return '<div class="page-h"><div><h2>Reset data</h2><p>Start over with clean records. This cannot be undone, so download a backup first.</p></div></div>'+
+  '<div class="card" style="border-color:color-mix(in srgb,var(--danger) 45%,var(--line))"><div class="card-h"><h3>Step 1: Download a backup</h3></div><p class="muted" style="margin-bottom:12px">Saves your orders, order items, expenses, inquiries and customers as files (CSV) you can open in Excel or Google Sheets. If your browser asks, allow multiple downloads.</p><button class="btn ghost" data-act="rsBackup">'+ico('download')+' Download backup</button></div>'+
+  '<div class="card" style="margin-top:16px;border-color:color-mix(in srgb,var(--danger) 45%,var(--line))"><div class="card-h"><h3>Step 2: Choose what to delete</h3></div>'+
+  '<div class="list">'+RS_OPTS.map(o=>'<label class="li" style="cursor:pointer"><input type="checkbox" id="rs-'+o[0]+'"'+(o[3]?' checked':'')+' style="width:20px;height:20px"><div class="grow"><div class="t" style="white-space:normal">'+o[1]+'</div><div class="s" style="white-space:normal">'+E(o[2]())+'</div></div></label>').join('')+'</div>'+
+  '<div class="sec" style="margin:16px 0"><h5>Always kept</h5><div class="muted">Your products and prices, your posts and uploaded photos and videos, and your admin login are never deleted here.</div></div>'+
+  '<button class="btn danger" data-act="rsStart">'+ico('reset')+' Delete selected records...</button></div>';
+};
+function rsBackup(){
+  csv('backup-orders',[['Order no','Date','Customer','Mobile','Email','Delivery','Address','Items','Packs','Subtotal','Shipping','Total','Payment','Reference','Paid?','Status','Notes']].concat(S.orders.map(o=>[o.order_no,new Date(o.created_at).toLocaleString('en-PH'),o.customer_name,o.phone,o.email||'',o.delivery_method,o.address||'',itemsText(o),units(o),o.subtotal,o.shipping_fee,o.total,o.payment_method,o.payment_ref||'',o.payment_status,o.status,o.notes||''])));
+  setTimeout(()=>{const rows=[['Order no','Date','Customer','Flavor','Qty','Unit price','Line total']];S.orders.forEach(o=>(o.order_items||[]).forEach(i=>rows.push([o.order_no,new Date(o.created_at).toLocaleDateString('en-PH'),o.customer_name,pname(i.product_id),i.qty,i.unit_price,i.qty*i.unit_price])));csv('backup-order-items',rows);},400);
+  setTimeout(()=>csv('backup-expenses',[['Date','Category','Description','Amount']].concat(S.expenses.map(x=>[x.spent_on,x.category,x.description||'',x.amount]))),800);
+  setTimeout(()=>csv('backup-inquiries',[['Date','Name','Email','Mobile','Type','Message','Status']].concat(S.inquiries.map(x=>[new Date(x.created_at).toLocaleString('en-PH'),x.full_name,x.email,x.phone||'',x.inquiry_type,x.message,x.status]))),1200);
+  setTimeout(()=>csv('backup-customers',[['Name','Mobile','Email','Orders','Total spent']].concat(customers().map(c=>[c.name,c.phone||'',c.email||'',c.orders.length,c.spent]))),1600);
+}
+Object.assign(A,{
+  rsBackup:()=>rsBackup(),
+  rsStart:()=>{
+    const pick=k=>!!($('#rs-'+k)&&$('#rs-'+k).checked), sel=RS_OPTS.filter(o=>pick(o[0]));
+    if(!sel.length) return toast('Choose at least one thing to delete.','err');
+    S.rs={orders:pick('orders'),expenses:pick('expenses'),inquiries:pick('inquiries'),batches:pick('batches'),ingredients:pick('ingredients'),stock:pick('stock')};
+    openModal('<div class="big" style="background:color-mix(in srgb,var(--danger) 16%,transparent);color:var(--danger)">'+ico('alert')+'</div><h3 style="font-size:1.35rem;letter-spacing:-.02em">Delete these records?</h3><p class="muted" style="margin:8px 0 12px;text-align:left">This permanently deletes:</p><ul style="text-align:left;margin:0 0 14px 20px">'+sel.map(o=>'<li>'+o[1]+'</li>').join('')+'</ul><p class="muted" style="text-align:left;margin-bottom:10px">Type <b>RESET</b> to confirm.</p><input class="input" id="rsConf" autocomplete="off" placeholder="RESET" data-input="rsConf" style="margin-bottom:14px"><div style="display:grid;gap:10px"><button class="btn danger block" id="rsGo" data-act="rsGo" disabled>Delete now</button><button class="btn ghost block" data-act="rsCancel">Cancel</button></div>');
+    setTimeout(()=>{const i=$('#rsConf');if(i)i.focus();},50);
+  },
+  rsCancel:()=>closeModal(),
+  rsGo:()=>guard(async()=>{
+    const c=$('#rsConf');if(!c||c.value.trim()!=='RESET') return;
+    const r=S.rs||{},b=$('#rsGo');b.disabled=true;b.textContent='Deleting...';
+    await api('rpc/reset_records',{method:'POST',body:{p_orders:!!r.orders,p_expenses:!!r.expenses,p_inquiries:!!r.inquiries,p_batches:!!r.batches,p_ingredients:!!r.ingredients,p_stock_zero:!!r.stock}});
+    closeModal();S.knownIds=null;await loadAll();render();closeDrawer();toast('Records deleted. You can start fresh.','ok');
+  })
+});
+IN.rsConf=v=>{const g=$('#rsGo');if(g) g.disabled=v.trim()!=='RESET';};
 
 (async function boot(){
   setTheme(localStorage.getItem(TKEY)||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
