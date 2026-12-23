@@ -77,7 +77,7 @@
   });
   card.innerHTML =
     '<h3>Estimate your delivery fee</h3>' +
-    '<p class="nm-lead">Search your address or tap the map to drop a pin. We measure the driving distance from our shop in Poblacion. The fee is an estimate, and we confirm the final fee after you order.</p>' +
+    '<p class="nm-lead">Search your address or tap the map to drop a pin. We measure the driving distance from our shop in San Isidro. The fee is an estimate, and we confirm the final fee after you order.</p>' +
     '<form class="nm-search" id="nmSearch" role="search">' +
       '<input id="nmQ" type="search" placeholder="Search your address, barangay or landmark" autocomplete="off" aria-label="Search for your location"/>' +
       '<button class="btn" type="submit" id="nmGo">Search</button>' +
