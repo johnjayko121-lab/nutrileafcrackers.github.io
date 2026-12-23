@@ -593,7 +593,7 @@ footer{background:var(--deep);color:#dcebd7;padding:56px 0 28px;margin-top:40px;
 <div class="feebox" id="feeBox" aria-live="polite"><div class="big" id="feeBig">Pick a spot</div><small id="feeSmall">Tap the map to place your pin.</small></div>
 <ul class="tierlist" id="tierList"></ul>
 <div class="mapbtns"><button class="btn sm ghost" type="button" id="geoBtn">Use my location</button><button class="btn sm ghost" type="button" id="pinReset">Reset pin</button></div>
-<p class="cart-note" style="margin-top:12px">Distance is measured in a straight line from our shop in Poblacion, so the road distance may be a bit longer.</p>
+<p class="cart-note" style="margin-top:12px">Distance is measured in a straight line from our shop, so the road distance may be a bit longer.</p>
 </div>
 </div>
 </div>
@@ -1074,11 +1074,80 @@ function nlFeed(box,limit,done){
     done(rows||[]);}).catch(function(){done([]);});
 }
 nlFeed(document.getElementById("postsHome"),3,function(r){if(r.length)document.getElementById("updates").style.display="";});
-
+</script><script>
+/* ---------- delivery fee map (Leaflet + OpenStreetMap). EDIT THE NUMBERS BELOW ---------- */
+(function(){
+  /* Shop location */
+  var SHOP={lat:8.7341343,lng:124.8151607};
+  /* Fee tiers: "upTo" is the distance in km, "fee" is the estimated delivery fee in pesos.
+     The last tier is also the farthest we deliver. Farther pins show "outside our delivery area". */
+  var TIERS=[{upTo:2,fee:20},{upTo:5,fee:40},{upTo:8,fee:60},{upTo:12,fee:80}];   /* SAMPLE PRICES: replace with your own */
+  var COLORS=['#78b82a','#eec803','#f0ad3d','#bf532d','#8b5cf6','#3b82f6'];
+  var card=document.getElementById('mapCard');if(!card) return;
+  var FB='https://facebook.com/nutrileaf.3ph';
+  function peso(n){return '\u20b1'+Number(n).toLocaleString('en-PH');}
+  /* tier list */
+  var tl=document.getElementById('tierList'),prev=0;
+  TIERS.forEach(function(t,i){
+    var li=document.createElement('li'),dot=document.createElement('i'),a=document.createElement('span'),b=document.createElement('span');
+    dot.style.background=COLORS[i%COLORS.length];a.textContent=(prev?prev+' to ':'Up to ')+t.upTo+' km';b.textContent=peso(t.fee);
+    li.appendChild(dot);li.appendChild(a);li.appendChild(b);tl.appendChild(li);prev=t.upTo;
+  });
+  var MAXKM=TIERS[TIERS.length-1].upTo;
+  var feeBig=document.getElementById('feeBig'),feeSmall=document.getElementById('feeSmall');
+  function km(a,b){var R=6371,r=Math.PI/180,dLat=(b.lat-a.lat)*r,dLng=(b.lng-a.lng)*r,
+    h=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLng/2)*Math.sin(dLng/2);return 2*R*Math.asin(Math.sqrt(h));}
+  function quote(d){for(var i=0;i<TIERS.length;i++) if(d<=TIERS[i].upTo) return TIERS[i];return null;}
+  var map,marker,L_,loading=false,pin=null;
+  window.nlDeliveryPin=function(){return pin;};   /* used by the order form */
+  function show(ll){
+    var d=km(SHOP,{lat:ll.lat,lng:ll.lng}),q=quote(d);
+    pin={lat:ll.lat,lng:ll.lng,km:d,fee:q?q.fee:null};
+    feeBig.className='big'+(q?'':' out');
+    if(q){feeBig.textContent='About '+peso(q.fee);feeSmall.textContent=d.toFixed(1)+' km from our shop. Estimated delivery fee. We confirm the final fee after you order.';}
+    else{feeBig.textContent='Outside our delivery area';feeSmall.textContent=d.toFixed(1)+' km away. We deliver up to '+MAXKM+' km. ';
+      var a=document.createElement('a');a.href=FB;a.target='_blank';a.rel='noopener';a.textContent='Message us';a.style.cssText='color:var(--brand);font-weight:800;text-decoration:underline';
+      feeSmall.appendChild(a);feeSmall.appendChild(document.createTextNode(' to ask.'));}
+  }
+  function place(ll){
+    if(!marker){marker=L_.marker(ll,{draggable:true}).addTo(map);marker.on('dragend',function(){var p=marker.getLatLng();show({lat:p.lat,lng:p.lng});});}
+    else marker.setLatLng(ll);
+    show({lat:ll.lat||ll[0],lng:ll.lng||ll[1]});
+  }
+  function build(){
+    var box=document.getElementById('feeMap');box.innerHTML='';
+    L_=window.L;map=L_.map(box,{scrollWheelZoom:false}).setView([SHOP.lat,SHOP.lng],12);
+    L_.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+    var rings=[];
+    for(var i=TIERS.length-1;i>=0;i--){var c=L_.circle([SHOP.lat,SHOP.lng],{radius:TIERS[i].upTo*1000,color:COLORS[i%COLORS.length],weight:2,fillColor:COLORS[i%COLORS.length],fillOpacity:.12}).addTo(map);
+      c.bindTooltip('Up to '+TIERS[i].upTo+' km: '+peso(TIERS[i].fee),{sticky:true});rings.push(c);}
+    L_.circleMarker([SHOP.lat,SHOP.lng],{radius:8,color:'#fff',weight:3,fillColor:'#245b22',fillOpacity:1}).addTo(map).bindTooltip('NuTriLeaf shop',{permanent:false});
+    map.fitBounds(rings[0].getBounds(),{padding:[10,10]});
+    map.on('click',function(e){place(e.latlng);});
+    box.addEventListener('click',function(){map.scrollWheelZoom.enable();},{once:true});
+    setTimeout(function(){map.invalidateSize();},200);
+  }
+  function load(){
+    if(loading||window.L&&map) return;loading=true;
+    function fail(){document.getElementById('feeMap').innerHTML='<div class="mapnote">The map could not load. Our delivery fee depends on distance. Please message us to ask.</div>';}
+    var css=document.createElement('link');css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css';document.head.appendChild(css);
+    var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';
+    sc.onload=function(){try{build();}catch(e){fail();}};sc.onerror=fail;document.head.appendChild(sc);
+  }
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();load();}},{rootMargin:'300px'});io.observe(card);}else load();
+  document.getElementById('pinReset').addEventListener('click',function(){
+    if(marker){map.removeLayer(marker);marker=null;}pin=null;feeBig.className='big';feeBig.textContent='Pick a spot';feeSmall.textContent='Tap the map to place your pin.';
+    if(map) map.setView([SHOP.lat,SHOP.lng],12);
+  });
+  document.getElementById('geoBtn').addEventListener('click',function(){
+    if(!navigator.geolocation){feeSmall.textContent='Your browser cannot share your location. Please tap the map instead.';return;}
+    feeSmall.textContent='Finding your location...';
+    navigator.geolocation.getCurrentPosition(function(pos){
+      if(!map){feeSmall.textContent='The map is still loading. Please try again.';return;}
+      var ll={lat:pos.coords.latitude,lng:pos.coords.longitude};place(L_.latLng(ll.lat,ll.lng));map.setView([ll.lat,ll.lng],14);
+    },function(){feeSmall.textContent='We could not get your location. Please tap the map instead.';},{enableHighAccuracy:true,timeout:10000});
   });
 })();
 </script>
-  <script src="delivery-map.js"></script>
-  
 </body>
 </html>
