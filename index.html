@@ -1074,9 +1074,11 @@ function nlFeed(box,limit,done){
     done(rows||[]);}).catch(function(){done([]);});
 }
 nlFeed(document.getElementById("postsHome"),3,function(r){if(r.length)document.getElementById("updates").style.display="";});
-<script src="delivery-map.js"></script>
+
   });
 })();
 </script>
+  <script src="delivery-map.js"></script>
+  
 </body>
 </html>
