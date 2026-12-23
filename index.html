@@ -319,6 +319,23 @@ footer{background:var(--deep);color:#dcebd7;padding:56px 0 28px;margin-top:40px;
 .shop-item.sold{border-style:dashed}
 .shop-item.sold .pic img{filter:grayscale(1);opacity:.5}
 .soldtag{position:absolute;top:22px;left:-34px;transform:rotate(-35deg);background:var(--chili);color:#fff;font-weight:800;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;padding:5px 40px;z-index:2}
+/* ---------- delivery fee map ---------- */
+.mapcard{margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:26px;box-shadow:var(--shadow)}
+.mapcard h3{font-size:1.3rem}
+.mapcard>p{margin:6px 0 14px}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:18px;align-items:start}
+#feeMap{position:relative;z-index:0;isolation:isolate;height:400px;border-radius:20px;overflow:hidden;background:var(--surface2);border:1px solid var(--line)}
+.mapnote{display:grid;place-items:center;height:100%;padding:20px;text-align:center;color:var(--muted);font-weight:600}
+.feebox{border:2px solid var(--line);border-radius:20px;padding:18px;background:var(--surface2)}
+.feebox .big{font-size:2.2rem;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:var(--brand)}
+.feebox .big.out{font-size:1.3rem;color:var(--chili)}
+.feebox small{color:var(--muted);display:block;margin-top:6px}
+.tierlist{list-style:none;display:grid;gap:8px;margin:14px 0}
+.tierlist li{display:flex;align-items:center;gap:10px;font-size:.9rem;font-weight:700}
+.tierlist i{width:14px;height:14px;border-radius:50%;flex:0 0 14px}
+.tierlist span:last-child{margin-left:auto;color:var(--brand)}
+.mapbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:980px){.mapwrap{grid-template-columns:1fr}#feeMap{height:340px}}
 /* ---------- responsive ---------- */
 @media(max-width:1080px){
   .nav-links{gap:2px;font-size:.82rem}.nav-links a{padding:8px 9px}
@@ -414,7 +431,7 @@ footer{background:var(--deep);color:#dcebd7;padding:56px 0 28px;margin-top:40px;
 <div class="stat-strip reveal">
 <div class="stat hot"><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10zM2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div><strong>3</strong><span>leafy ingredients</span></div>
 <div class="stat"><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l10 5-10 5L2 7zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div><strong>3</strong><span>flavor choices</span></div>
-<div class="stat"><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16zM3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg></div><strong>₱40</strong><span>per 50 g pack</span></div>
+<div class="stat"><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16zM3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg></div><strong>₱25</strong><span>per 50 g pack</span></div>
 </div>
 <div class="hx-order reveal"><span>Order or message us on</span><a href="#shop">This website</a><a href="https://facebook.com/nutrileaf.3ph" rel="noopener" target="_blank">Facebook</a><a href="https://www.tiktok.com/@nutrileaf_crackers.ph" rel="noopener" target="_blank">TikTok</a><a href="https://www.instagram.com/nutrileaf_crackers.ph" rel="noopener" target="_blank">Instagram</a></div>
 </div>
@@ -524,7 +541,7 @@ footer{background:var(--deep);color:#dcebd7;padding:56px 0 28px;margin-top:40px;
 <div class="section-head reveal">
 <span class="eyebrow">Order online</span>
 <h2>Shop NuTriLeaf.</h2>
-<p>Choose your flavors, then check out. 50g pack, Free delivery within Balingasag centro; nationwide courier fee is confirmed after you order.</p>
+<p>Choose your flavors, then check out. 50 g pack, ₱25 each. Pickup is free. Delivery has a fee that we confirm after you order.</p>
 </div>
 <div class="soldbanner" id="soldBanner" role="status" hidden></div>
 <div class="shop-grid">
@@ -533,12 +550,12 @@ footer{background:var(--deep);color:#dcebd7;padding:56px 0 28px;margin-top:40px;
 <h3>Your order</h3>
 <div id="cartLines" style="margin-top:10px"></div>
 <div class="cart-total"><span>Total</span><span id="cartTotal">₱0</span></div>
-<p class="cart-note" id="shipNote">Shipping: free local delivery or pickup.</p>
+<p class="cart-note" id="shipNote">Pickup is free. Delivery fee is confirmed after you order.</p>
 <form id="orderForm">
 <div class="field"><label for="oName">Full name</label><input id="oName" required maxlength="120" autocomplete="name"/></div>
 <div class="field"><label for="oPhone">Mobile number</label><input id="oPhone" required maxlength="40" placeholder="09XX XXX XXXX" autocomplete="tel" inputmode="tel"/></div>
 <div class="field"><label for="oEmail">Email (optional)</label><input id="oEmail" type="email" maxlength="160" autocomplete="email"/></div>
-<div class="field"><label for="oDelivery">Delivery</label><select id="oDelivery"><option value="local">Local delivery, Balingasag (free)</option><option value="pickup">Pickup (free)</option><option value="courier">Nationwide courier (fee confirmed after order)</option></select></div>
+<div class="field"><label for="oDelivery">Delivery</label><select id="oDelivery"><option value="local">Local delivery, Balingasag (fee confirmed after order)</option><option value="pickup">Pickup (free)</option><option value="courier">Nationwide courier (fee confirmed after order)</option></select></div>
 <div class="field" id="addrWrap"><label for="oAddress">Delivery address</label><textarea id="oAddress" maxlength="400" style="min-height:80px" placeholder="House no., street, barangay, city, province"></textarea></div>
 <div class="field"><label for="oPayment">Payment</label><select id="oPayment"><option value="cod">Cash on delivery / pay on pickup</option><option value="gcash">GCash / Maya (scan QR or send)</option></select></div>
 
@@ -565,6 +582,19 @@ footer{background:var(--deep);color:#dcebd7;padding:56px 0 28px;margin-top:40px;
 <button class="btn lg block" type="submit" id="orderBtn">Place order <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
 <div aria-live="polite" class="form-message" id="orderMessage"></div>
 </form>
+</div>
+</div>
+<div class="mapcard reveal" id="mapCard">
+<h3>Estimate your delivery fee</h3>
+<p>Balingasag only. Tap the map or drag the pin to where you want your order delivered. The fee shown is an estimate, and we confirm the final fee after you order.</p>
+<div class="mapwrap">
+<div id="feeMap" role="application" aria-label="Delivery fee map"><div class="mapnote">Loading map...</div></div>
+<div>
+<div class="feebox" id="feeBox" aria-live="polite"><div class="big" id="feeBig">Pick a spot</div><small id="feeSmall">Tap the map to place your pin.</small></div>
+<ul class="tierlist" id="tierList"></ul>
+<div class="mapbtns"><button class="btn sm ghost" type="button" id="geoBtn">Use my location</button><button class="btn sm ghost" type="button" id="pinReset">Reset pin</button></div>
+<p class="cart-note" style="margin-top:12px">Distance is measured in a straight line from our shop in Poblacion, so the road distance may be a bit longer.</p>
+</div>
 </div>
 </div>
 </div>
@@ -917,7 +947,7 @@ lightboxStage.addEventListener('pointercancel',()=>{dragging=false;lightboxStage
   var URL_='https://mlqvabqzjjawprudttym.supabase.co',KEY='sb_publishable_Qtl70h0Z3YPMfUEYZiKPIA_2vliVDul';
   var PAY_NUMBER='09536811430'; /* EDIT HERE: your GCash/Maya number (also edit the text in the payment panel) */
   var COLORS={classic:'#78b82a','chili-bbq':'#bf532d',cheese:'#eeb735'};
-  var products=[{id:'classic',name:'Classic',price:40,stock:null},{id:'chili-bbq',name:'Chili BBQ',price:40,stock:null},{id:'cheese',name:'Cheese',price:40,stock:null}];
+  var products=[{id:'classic',name:'Classic',price:25,stock:null},{id:'chili-bbq',name:'Chili BBQ',price:25,stock:null},{id:'cheese',name:'Cheese',price:25,stock:null}];
   var qty={},box=document.getElementById('shopItems');
   if(!box) return;
   function peso(n){return '₱'+Number(n).toLocaleString('en-PH');}
@@ -981,11 +1011,11 @@ lightboxStage.addEventListener('pointercancel',()=>{dragging=false;lightboxStage
     var t=total();
     amt.textContent=t?peso(t):'your total';
     var fine=document.getElementById('payFine');
-    if(fine) fine.innerHTML='Transfer fees may apply. '+(del.value==='courier'?'<b>Courier orders:</b> pay for the packs now; we will message you the courier fee. ':'')+'Your GCash receipt will show the account name <b>SH*L JO*N Q.</b> for NuTriLeaf.';
+    if(fine) fine.innerHTML='Transfer fees may apply. '+(del.value!=='pickup'?'<b>Delivery orders:</b> pay for the packs now; we will message you the delivery fee. ':'')+'Your GCash receipt will show the account name <b>SH*L JO*N Q.</b> for NuTriLeaf.';
   }
   function sync(){
     document.getElementById('addrWrap').style.display=del.value==='pickup'?'none':'';
-    document.getElementById('shipNote').textContent=del.value==='courier'?'Shipping: courier fee will be confirmed by us after you order.':'Shipping: free.';
+    document.getElementById('shipNote').textContent=del.value==='pickup'?'Pickup: free.':'Delivery fee is not included in this total. We will message you the fee after you order.';
     var g=pay.value==='gcash';
     document.getElementById('payPanel').hidden=!g;
     document.getElementById('refWrap').style.display=g?'':'none';
@@ -1008,15 +1038,15 @@ lightboxStage.addEventListener('pointercancel',()=>{dragging=false;lightboxStage
     function show(t,c){msg.className='form-message '+c;msg.style.display='block';msg.textContent=t;}
     if(!items.length){show('Please add at least one pack to your cart.','error');return;}
     if(del.value!=='pickup'&&!document.getElementById('oAddress').value.trim()){show('Please enter your delivery address.','error');return;}
-    var wasGcash=pay.value==='gcash',paid=total();
+    var wasGcash=pay.value==='gcash',wasDelivery=del.value!=='pickup',paid=total();
     btn.disabled=true;btn.textContent='Placing order...';show('Sending...','');
     fetch(URL_+'/rest/v1/rpc/place_order',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},
       body:JSON.stringify({p_name:document.getElementById('oName').value,p_phone:document.getElementById('oPhone').value,p_email:document.getElementById('oEmail').value||null,
         p_address:document.getElementById('oAddress').value||null,p_delivery:del.value,p_payment:pay.value,p_ref:document.getElementById('oRef').value||null,
-        p_notes:document.getElementById('oNotes').value||null,p_items:items})})
+        p_notes:(function(){var n=document.getElementById('oNotes').value.trim(),pn=window.nlDeliveryPin&&window.nlDeliveryPin();if(pn&&del.value!=='pickup'){n=(n?n+' | ':'')+'Map pin: https://maps.google.com/?q='+pn.lat.toFixed(5)+','+pn.lng.toFixed(5)+' ('+pn.km.toFixed(1)+' km, est. '+(pn.fee!==null?'P'+pn.fee:'outside area')+')';}return n.slice(0,500)||null;})(),p_items:items})})
     .then(function(r){return r.ok?r.json():r.json().catch(function(){return {};}).then(function(j){return Promise.reject({msg:j&&j.message});});})
     .then(function(no){
-      show('Thank you! Your order number is '+no+'. We will message you to confirm. Please keep this number.'+(wasGcash?' We will match your payment of '+peso(paid)+' using the reference number you entered.':''),'success');
+      show('Thank you! Your order number is '+no+'. We will message you to confirm'+(wasDelivery?' and tell you the delivery fee':'')+'. Please keep this number.'+(wasGcash?' We will match your payment of '+peso(paid)+' using the reference number you entered.':''),'success');
       form.reset();qty={};sync();render();
     })
     .catch(function(err){var m=err&&err.msg&&String(err.msg).indexOf('Sorry')===0?err.msg+' Please update your cart.':'Sorry, your order could not be placed. Please try again or message us on Facebook.';show(m,'error');loadProducts();})
@@ -1044,5 +1074,80 @@ function nlFeed(box,limit,done){
     done(rows||[]);}).catch(function(){done([]);});
 }
 nlFeed(document.getElementById("postsHome"),3,function(r){if(r.length)document.getElementById("updates").style.display="";});
-</script></body>
+</script><script>
+/* ---------- delivery fee map (Leaflet + OpenStreetMap). EDIT THE NUMBERS BELOW ---------- */
+(function(){
+  /* Shop location */
+  var SHOP={lat:8.7341343,lng:124.8151607};
+  /* Fee tiers: "upTo" is the distance in km, "fee" is the estimated delivery fee in pesos.
+     The last tier is also the farthest we deliver. Farther pins show "outside our delivery area". */
+  var TIERS=[{upTo:2,fee:20},{upTo:5,fee:40},{upTo:8,fee:60},{upTo:12,fee:80}];   /* SAMPLE PRICES: replace with your own */
+  var COLORS=['#78b82a','#eec803','#f0ad3d','#bf532d','#8b5cf6','#3b82f6'];
+  var card=document.getElementById('mapCard');if(!card) return;
+  var FB='https://facebook.com/nutrileaf.3ph';
+  function peso(n){return '\u20b1'+Number(n).toLocaleString('en-PH');}
+  /* tier list */
+  var tl=document.getElementById('tierList'),prev=0;
+  TIERS.forEach(function(t,i){
+    var li=document.createElement('li'),dot=document.createElement('i'),a=document.createElement('span'),b=document.createElement('span');
+    dot.style.background=COLORS[i%COLORS.length];a.textContent=(prev?prev+' to ':'Up to ')+t.upTo+' km';b.textContent=peso(t.fee);
+    li.appendChild(dot);li.appendChild(a);li.appendChild(b);tl.appendChild(li);prev=t.upTo;
+  });
+  var MAXKM=TIERS[TIERS.length-1].upTo;
+  var feeBig=document.getElementById('feeBig'),feeSmall=document.getElementById('feeSmall');
+  function km(a,b){var R=6371,r=Math.PI/180,dLat=(b.lat-a.lat)*r,dLng=(b.lng-a.lng)*r,
+    h=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLng/2)*Math.sin(dLng/2);return 2*R*Math.asin(Math.sqrt(h));}
+  function quote(d){for(var i=0;i<TIERS.length;i++) if(d<=TIERS[i].upTo) return TIERS[i];return null;}
+  var map,marker,L_,loading=false,pin=null;
+  window.nlDeliveryPin=function(){return pin;};   /* used by the order form */
+  function show(ll){
+    var d=km(SHOP,{lat:ll.lat,lng:ll.lng}),q=quote(d);
+    pin={lat:ll.lat,lng:ll.lng,km:d,fee:q?q.fee:null};
+    feeBig.className='big'+(q?'':' out');
+    if(q){feeBig.textContent='About '+peso(q.fee);feeSmall.textContent=d.toFixed(1)+' km from our shop. Estimated delivery fee. We confirm the final fee after you order.';}
+    else{feeBig.textContent='Outside our delivery area';feeSmall.textContent=d.toFixed(1)+' km away. We deliver up to '+MAXKM+' km. ';
+      var a=document.createElement('a');a.href=FB;a.target='_blank';a.rel='noopener';a.textContent='Message us';a.style.cssText='color:var(--brand);font-weight:800;text-decoration:underline';
+      feeSmall.appendChild(a);feeSmall.appendChild(document.createTextNode(' to ask.'));}
+  }
+  function place(ll){
+    if(!marker){marker=L_.marker(ll,{draggable:true}).addTo(map);marker.on('dragend',function(){var p=marker.getLatLng();show({lat:p.lat,lng:p.lng});});}
+    else marker.setLatLng(ll);
+    show({lat:ll.lat||ll[0],lng:ll.lng||ll[1]});
+  }
+  function build(){
+    var box=document.getElementById('feeMap');box.innerHTML='';
+    L_=window.L;map=L_.map(box,{scrollWheelZoom:false}).setView([SHOP.lat,SHOP.lng],12);
+    L_.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+    var rings=[];
+    for(var i=TIERS.length-1;i>=0;i--){var c=L_.circle([SHOP.lat,SHOP.lng],{radius:TIERS[i].upTo*1000,color:COLORS[i%COLORS.length],weight:2,fillColor:COLORS[i%COLORS.length],fillOpacity:.12}).addTo(map);
+      c.bindTooltip('Up to '+TIERS[i].upTo+' km: '+peso(TIERS[i].fee),{sticky:true});rings.push(c);}
+    L_.circleMarker([SHOP.lat,SHOP.lng],{radius:8,color:'#fff',weight:3,fillColor:'#245b22',fillOpacity:1}).addTo(map).bindTooltip('NuTriLeaf shop',{permanent:false});
+    map.fitBounds(rings[0].getBounds(),{padding:[10,10]});
+    map.on('click',function(e){place(e.latlng);});
+    box.addEventListener('click',function(){map.scrollWheelZoom.enable();},{once:true});
+    setTimeout(function(){map.invalidateSize();},200);
+  }
+  function load(){
+    if(loading||window.L&&map) return;loading=true;
+    function fail(){document.getElementById('feeMap').innerHTML='<div class="mapnote">The map could not load. Our delivery fee depends on distance. Please message us to ask.</div>';}
+    var css=document.createElement('link');css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css';document.head.appendChild(css);
+    var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';
+    sc.onload=function(){try{build();}catch(e){fail();}};sc.onerror=fail;document.head.appendChild(sc);
+  }
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();load();}},{rootMargin:'300px'});io.observe(card);}else load();
+  document.getElementById('pinReset').addEventListener('click',function(){
+    if(marker){map.removeLayer(marker);marker=null;}pin=null;feeBig.className='big';feeBig.textContent='Pick a spot';feeSmall.textContent='Tap the map to place your pin.';
+    if(map) map.setView([SHOP.lat,SHOP.lng],12);
+  });
+  document.getElementById('geoBtn').addEventListener('click',function(){
+    if(!navigator.geolocation){feeSmall.textContent='Your browser cannot share your location. Please tap the map instead.';return;}
+    feeSmall.textContent='Finding your location...';
+    navigator.geolocation.getCurrentPosition(function(pos){
+      if(!map){feeSmall.textContent='The map is still loading. Please try again.';return;}
+      var ll={lat:pos.coords.latitude,lng:pos.coords.longitude};place(L_.latLng(ll.lat,ll.lng));map.setView([ll.lat,ll.lng],14);
+    },function(){feeSmall.textContent='We could not get your location. Please tap the map instead.';},{enableHighAccuracy:true,timeout:10000});
+  });
+})();
+</script>
+</body>
 </html>
